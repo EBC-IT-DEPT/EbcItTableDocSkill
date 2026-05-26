@@ -1,5 +1,7 @@
 # EbcTableDocSkill
 
+[繁體中文說明](README.zh-TW.md)
+
 A GitHub Copilot agent skill that generates and updates **HTML or Markdown documentation** for Microsoft SQL Server table schemas in .NET 8.0+ projects.
 
 ## What It Does
