@@ -49,10 +49,10 @@ dotnet run --project .\.github\skills\mssql-table-doc\scripts\MssqlTableDocTool 
   --project-file .\YourProject.csproj `
   --connection DefaultConnection `
   --query .\.github\skills\mssql-table-doc\references\table_metadata_query.sql `
-  --database EBCNEWS `
+  --database MyDatabase `
   --schema dbo `
-  --table INEWS `
-  --output .\EBCNEWS.dbo.INEWS.html `
+  --table MyTable `
+  --output .\MyDatabase.dbo.MyTable.html `
   --format html
 ```
 
@@ -67,10 +67,10 @@ dotnet run --project .\.github\skills\mssql-table-doc\scripts\MssqlTableDocTool 
   -- `
   --metadata .\metadata.json `
   --project-file .\YourProject.csproj `
-  --database EBCNEWS `
+  --database MyDatabase `
   --schema dbo `
-  --table INEWS `
-  --output .\EBCNEWS.dbo.INEWS.html `
+  --table MyTable `
+  --output .\MyDatabase.dbo.MyTable.html `
   --format html
 ```
 
@@ -97,6 +97,6 @@ Each generated document includes:
 
 When this skill is installed, ask Copilot in your project:
 
-> *"Generate documentation for the `dbo.INEWS` table in the `EBCNEWS` database"*
+> *"Generate documentation for the `dbo.MyTable` table in the `MyDatabase` database"*
 
 Copilot will invoke this skill automatically, pick the correct connection string from `appsettings.json`, and produce the output file.

@@ -52,10 +52,10 @@ dotnet run --project .\.github\skills\mssql-table-doc\scripts\MssqlTableDocTool 
   --project-file .\YourProject.csproj `
   --connection DefaultConnection `
   --query .\.github\skills\mssql-table-doc\references\table_metadata_query.sql `
-  --database EBCNEWS `
+  --database MyDatabase `
   --schema dbo `
-  --table INEWS `
-  --output .\EBCNEWS.dbo.INEWS.html `
+  --table MyTable `
+  --output .\MyDatabase.dbo.MyTable.html `
   --format html
 ```
 
@@ -70,10 +70,10 @@ dotnet run --project .\.github\skills\mssql-table-doc\scripts\MssqlTableDocTool 
   -- `
   --metadata .\metadata.json `
   --project-file .\YourProject.csproj `
-  --database EBCNEWS `
+  --database MyDatabase `
   --schema dbo `
-  --table INEWS `
-  --output .\EBCNEWS.dbo.INEWS.html `
+  --table MyTable `
+  --output .\MyDatabase.dbo.MyTable.html `
   --format html
 ```
 
