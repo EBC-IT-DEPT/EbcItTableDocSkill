@@ -1,47 +1,54 @@
 ---
 name: mssql-table-doc
-description: Generate or update HTML/Markdown documentation for Microsoft SQL Server table schemas in .NET 8.0+ SDK-style projects using a bundled C#/.NET tool. Use when the user names a database/schema/table, wants MSSQL table column documentation, or needs a repeatable table schema report from appsettings.json ConnectionStrings. Supports live metadata queries, snapshot comparison, and server-only/document-only column reporting.
+description: Generate or update HTML/Markdown documentation for Microsoft SQL Server table schemas in .NET projects using a bundled C#/.NET tool. Supports both .NET 8.0+ SDK-style projects (appsettings.json) and .NET Framework projects (web.config). Use when the user names a database/schema/table, wants MSSQL table column documentation, or needs a repeatable table schema report. Supports live metadata queries, snapshot comparison, and server-only/document-only column reporting.
 ---
 
 # MSSQL Table Doc
 
 ## Requirements
 
-- Use this skill only in .NET 8.0+ SDK-style projects.
-- Do not use this skill for .NET Framework, `netstandard*`, `netcoreapp*`, `net5.0`, `net6.0`, or `net7.0` projects.
-- The repository must have an `appsettings.json` or another explicit appsettings file with a top-level `ConnectionStrings` object.
-- The machine must have .NET SDK 8.0 or later and network access to the target SQL Server.
+- The machine must have .NET SDK 8.0 or later (the tool itself runs on .NET 8, regardless of the target project's framework).
+- For **.NET 8.0+ SDK-style projects**: must have `appsettings.json` with a top-level `ConnectionStrings` object.
+- For **.NET Framework projects**: must have a `web.config` file with a `<connectionStrings>` section.
+- Network access to the target SQL Server is required for live mode.
 - Never print full connection strings, passwords, API keys, or secrets.
 
 ## Workflow
 
-1. Verify the target project is a .NET 8.0+ SDK-style project.
-   - Locate the `.csproj` next to the selected `appsettings.json`, unless the user provides a specific project file.
-   - Read `TargetFramework` or `TargetFrameworks` with a structured XML parser.
-   - Continue only when every target framework is `net8.0` or higher, such as `net8.0`, `net9.0`, or `net10.0`.
-   - Stop and report the tool error for unsupported targets such as `.NET Framework` (`net48`, `net472`), `netstandard*`, `netcoreapp*`, `net5.0`, `net6.0`, or `net7.0`.
+1. Detect the target project type.
+   - Locate the `.csproj` next to the selected config file, or use the `--project-file` argument.
+   - Read `TargetFramework` or `TargetFrameworks` from the `.csproj`.
+   - If every target is `net8.0` or higher (`net8.0`, `net9.0`, `net10.0`…) → **SDK mode** (use `appsettings.json`).
+   - If any target is a .NET Framework moniker (`net48`, `net472`, etc.) or a `web.config` is present but no `.csproj` targets .NET 8+ → **Framework mode** (use `web.config`).
 2. Identify the requested database, schema, table, output format, and output path.
    - Default schema to `dbo` when omitted.
    - Default output format to HTML when the user does not specify HTML or Markdown.
    - Default output path to `<database>.<schema>.<table>.html` in the repository root unless the user requests another path.
 3. Resolve the SQL Server connection string before querying live metadata.
-   - First look for `appsettings.json` in the repository root. If it is missing, look for obvious variants such as `appsettings.Development.json` or other `appsettings*.json` files.
-   - Parse JSON with a structured parser and read the top-level `ConnectionStrings` object.
-   - If more than one connection string exists, ask the user which connection string key to use before connecting. Show only key names and non-secret hints such as database/catalog or server host.
-   - If exactly one connection string exists, use it unless the user explicitly asked to choose.
-   - When the user names a connection key directly, use that key from `appsettings*.json` without asking again.
+
+   **SDK mode (`appsettings.json`):**
+   - First look for `appsettings.json` in the repository root. If missing, look for `appsettings.Development.json` or other `appsettings*.json` files.
+   - Parse JSON and read the top-level `ConnectionStrings` object.
+   - If more than one connection string exists, ask the user which key to use. Show only key names and non-secret hints.
+   - If exactly one exists, use it unless the user asked to choose.
+
+   **Framework mode (`web.config`):**
+   - Find all `web*.config` files in the project directory (e.g. `web.config`, `web.Test.config`, `web.Release.config`).
+   - If more than one is found, ask the user which file to use (test or production).
+   - Read the `<connectionStrings>` section from the selected file.
+   - If more than one connection string key exists, ask the user which one to use.
+
 4. Render with the bundled C#/.NET tool in `.github/skills/mssql-table-doc/scripts/MssqlTableDocTool`.
-   - Prefer live mode with `--appsettings`, `--project-file`, `--connection`, `--query`, `--database`, `--schema`, `--table`, `--output`, and `--format`.
-   - Use `--metadata` only when rendering from previously collected metadata JSON instead of querying SQL Server; this mode must include `--project-file` so the .NET 8.0+ rule is still enforced.
+   - **SDK mode**: use `--appsettings`, `--project-file`, `--connection`, `--query`, `--database`, `--schema`, `--table`, `--output`, `--format`.
+   - **Framework mode**: use `--webconfig` instead of `--appsettings`. Do not pass `--project-file`.
+   - Use `--metadata` only when rendering from previously collected metadata JSON; `--project-file` is then optional.
    - The tool reads the existing output file automatically and reports whether it is a first run, unchanged, or changed.
 5. Report the result to the user.
    - Include the output file path.
    - Include `server-only columns` and `document-only columns` if the tool reports either list.
    - If the tool reports `first-run`, explain that there was no existing snapshot to compare.
 
-## Windows PowerShell Command
-
-Run from the repository root. Replace values as needed:
+## Windows PowerShell Command — SDK mode (appsettings.json)
 
 ```powershell
 dotnet run --project .\.github\skills\mssql-table-doc\scripts\MssqlTableDocTool `
@@ -59,6 +66,25 @@ dotnet run --project .\.github\skills\mssql-table-doc\scripts\MssqlTableDocTool 
   --format html
 ```
 
+## Windows PowerShell Command — Framework mode (web.config)
+
+```powershell
+dotnet run --project .\.github\skills\mssql-table-doc\scripts\MssqlTableDocTool `
+  -p:BaseOutputPath="$env:TEMP\mssql-table-doc-tool\bin\" `
+  -p:BaseIntermediateOutputPath="$env:TEMP\mssql-table-doc-tool\obj\" `
+  -- `
+  --webconfig .\web.config `
+  --connection DefaultConnection `
+  --query .\.github\skills\mssql-table-doc\references\table_metadata_query.sql `
+  --database MyDatabase `
+  --schema dbo `
+  --table MyTable `
+  --output .\MyDatabase.dbo.MyTable.html `
+  --format html
+```
+
+Replace `.\web.config` with `.\web.Test.config` or `.\web.Release.config` as needed.
+
 For Markdown, set `--format markdown` and use a `.md` output path.
 
 For offline rendering from metadata JSON:
@@ -69,7 +95,6 @@ dotnet run --project .\.github\skills\mssql-table-doc\scripts\MssqlTableDocTool 
   -p:BaseIntermediateOutputPath="$env:TEMP\mssql-table-doc-tool\obj\" `
   -- `
   --metadata .\metadata.json `
-  --project-file .\YourProject.csproj `
   --database MyDatabase `
   --schema dbo `
   --table MyTable `

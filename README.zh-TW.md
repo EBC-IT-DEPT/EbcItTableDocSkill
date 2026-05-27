@@ -24,12 +24,10 @@ npx skills add shenghua0001/EbcTableDocSkill@mssql-table-doc
 
 | 項目 | 說明 |
 |---|---|
-| .NET SDK | 8.0 以上 |
-| 專案類型 | SDK-style `.csproj`，TargetFramework 為 `net8.0` / `net9.0` / `net10.0` |
-| 設定檔 | `appsettings.json` 內需有 `ConnectionStrings` 區塊 |
+| .NET SDK | 8.0 以上（工具本身執行於 .NET 8） |
+| .NET 8.0+ 專案 | SDK-style `.csproj` + `appsettings.json` 內含 `ConnectionStrings` |
+| .NET Framework 專案 | `web.config` 內含 `<connectionStrings>` 區塊 |
 | 網路 | 可連線至目標 SQL Server（即時模式需要） |
-
-> ⚠️ 不支援：.NET Framework、`netstandard*`、`netcoreapp*`、`net5.0`–`net7.0`
 
 ## Skill 檔案結構
 
@@ -46,7 +44,7 @@ npx skills add shenghua0001/EbcTableDocSkill@mssql-table-doc
 
 ## 使用方式
 
-### 即時模式（直接查詢 SQL Server）
+### 即時模式 — .NET 8.0+ SDK 專案（appsettings.json）
 
 從 repo 根目錄執行：
 
@@ -65,6 +63,25 @@ dotnet run --project .\.github\skills\mssql-table-doc\scripts\MssqlTableDocTool 
   --output .\MyDatabase.dbo.MyTable.html `
   --format html
 ```
+
+### 即時模式 — .NET Framework 專案（web.config）
+
+```powershell
+dotnet run --project .\.github\skills\mssql-table-doc\scripts\MssqlTableDocTool `
+  -p:BaseOutputPath="$env:TEMP\mssql-table-doc-tool\bin\" `
+  -p:BaseIntermediateOutputPath="$env:TEMP\mssql-table-doc-tool\obj\" `
+  -- `
+  --webconfig .\web.config `
+  --connection DefaultConnection `
+  --query .\.github\skills\mssql-table-doc\references\table_metadata_query.sql `
+  --database MyDatabase `
+  --schema dbo `
+  --table MyTable `
+  --output .\MyDatabase.dbo.MyTable.html `
+  --format html
+```
+
+`.\web.config` 可替換為 `.\web.Test.config` 或 `.\web.Release.config`。
 
 若要輸出 Markdown，改為 `--format markdown` 並將 `--output` 副檔名改為 `.md`。
 

@@ -32,8 +32,28 @@ try
     List<ColumnInfo> rows;
     if (options.TryGetValue("metadata", out var metadataPath))
     {
-        ValidateDotNet8Project("", Require(options, "project-file"));
+        // --project-file is optional: validate only when explicitly provided
+        if (options.TryGetValue("project-file", out var pf) && !string.IsNullOrWhiteSpace(pf))
+        {
+            ValidateDotNet8Project("", pf);
+        }
         rows = LoadMetadata(metadataPath);
+    }
+    else if (options.TryGetValue("webconfig", out var webconfigPath))
+    {
+        // .NET Framework path — reads connection string from web.config XML
+        var connectionKey = Require(options, "connection");
+        var queryPath = Require(options, "query");
+        var connectionString = ReadConnectionStringFromWebConfig(webconfigPath, connectionKey);
+        if (string.IsNullOrWhiteSpace(database))
+        {
+            database = new SqlConnectionStringBuilder(connectionString).InitialCatalog;
+        }
+        if (string.IsNullOrWhiteSpace(database))
+        {
+            throw new ArgumentException("--database is required when the connection string has no Initial Catalog/Database");
+        }
+        rows = await QueryMetadata(connectionString, queryPath, database, schema, table);
     }
     else
     {
@@ -145,6 +165,23 @@ static string ReadConnectionString(string appsettingsPath, string connectionKey)
         throw new ArgumentException($"ConnectionStrings key not found: {connectionKey}");
     }
     return value.GetString() ?? "";
+}
+
+static string ReadConnectionStringFromWebConfig(string webConfigPath, string connectionKey)
+{
+    var doc = XDocument.Load(webConfigPath);
+    var entry = doc
+        .Descendants("connectionStrings")
+        .FirstOrDefault()
+        ?.Elements("add")
+        .FirstOrDefault(el =>
+            string.Equals(el.Attribute("name")?.Value, connectionKey, StringComparison.OrdinalIgnoreCase));
+    if (entry == null)
+    {
+        throw new ArgumentException($"connectionStrings key not found in web.config: {connectionKey}");
+    }
+    return entry.Attribute("connectionString")?.Value
+        ?? throw new ArgumentException($"connectionString attribute is empty for key: {connectionKey}");
 }
 
 static void ValidateDotNet8Project(string appsettingsPath, string projectFile)
@@ -635,22 +672,51 @@ static void PrintList(string heading, IReadOnlyList<string> values)
 static void PrintUsage()
 {
     Console.WriteLine("""
-Usage:
+Usage (appsettings.json — .NET 8.0+ SDK-style projects):
   dotnet run --project scripts/MssqlTableDocTool -- \
     --appsettings appsettings.json \
-    --project-file ParseriNews.csproj \
+    --project-file YourProject.csproj \
     --connection DefaultConnection \
     --query references/table_metadata_query.sql \
-    --database EBCNEWS \
+    --database MyDatabase \
     --schema dbo \
-    --table INEWS_AI_ARTICLE \
-    --output EBCNEWS.dbo.INEWS_AI_ARTICLE.html \
+    --table MyTable \
+    --output MyDatabase.dbo.MyTable.html \
+    --format html
+
+Usage (web.config — .NET Framework projects):
+  dotnet run --project scripts/MssqlTableDocTool -- \
+    --webconfig web.config \
+    --connection DefaultConnection \
+    --query references/table_metadata_query.sql \
+    --database MyDatabase \
+    --schema dbo \
+    --table MyTable \
+    --output MyDatabase.dbo.MyTable.html \
+    --format html
+
+Usage (offline metadata JSON):
+  dotnet run --project scripts/MssqlTableDocTool -- \
+    --metadata metadata.json \
+    --database MyDatabase \
+    --schema dbo \
+    --table MyTable \
+    --output MyDatabase.dbo.MyTable.html \
     --format html
 
 Options:
-  --metadata <path> can be used with --project-file instead of --appsettings/--connection/--query to render from metadata JSON.
-  --project-file <path> selects the .NET 8.0+ project file when it is not next to appsettings.json or when multiple .csproj files exist.
-  --force rewrites the output even when the embedded snapshot is unchanged.
+  --appsettings <path>  appsettings.json for .NET 8.0+ SDK-style projects.
+  --webconfig <path>    web.config (or web.Test.config etc.) for .NET Framework projects.
+  --connection <key>    ConnectionStrings key name to use.
+  --query <path>        Path to table_metadata_query.sql.
+  --metadata <path>     Render from a pre-collected metadata JSON instead of querying SQL Server.
+  --project-file <path> .NET 8.0+ .csproj file (required with --appsettings; optional with --metadata).
+  --database <name>     Database name (inferred from connection string when possible).
+  --schema <name>       Schema name (default: dbo).
+  --table <name>        Table name.
+  --output <path>       Output file path (.html or .md).
+  --format <fmt>        Output format: html (default) or markdown.
+  --force               Rewrite even when the embedded snapshot is unchanged.
 """);
 }
 

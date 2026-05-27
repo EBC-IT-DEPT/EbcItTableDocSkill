@@ -16,12 +16,10 @@ A GitHub Copilot agent skill that generates and updates **HTML or Markdown docum
 
 | Requirement | Details |
 |---|---|
-| .NET SDK | 8.0 or later |
-| Project type | SDK-style `.csproj` targeting `net8.0` / `net9.0` / `net10.0` |
-| Config file | `appsettings.json` with a top-level `ConnectionStrings` section |
+| .NET SDK | 8.0 or later (the tool itself runs on .NET 8) |
+| .NET 8.0+ projects | SDK-style `.csproj` + `appsettings.json` with `ConnectionStrings` |
+| .NET Framework projects | `web.config` with `<connectionStrings>` section |
 | Network | Access to the target SQL Server (for live mode) |
-
-> ⚠️ Not supported: .NET Framework, `netstandard*`, `netcoreapp*`, `net5.0`–`net7.0`
 
 ## Skill Location
 
@@ -38,7 +36,7 @@ A GitHub Copilot agent skill that generates and updates **HTML or Markdown docum
 
 ## Usage
 
-### Live mode (query SQL Server directly)
+### Live mode — .NET 8.0+ SDK projects (appsettings.json)
 
 Run from the repository root:
 
@@ -57,6 +55,25 @@ dotnet run --project .\.github\skills\mssql-table-doc\scripts\MssqlTableDocTool 
   --output .\MyDatabase.dbo.MyTable.html `
   --format html
 ```
+
+### Live mode — .NET Framework projects (web.config)
+
+```powershell
+dotnet run --project .\.github\skills\mssql-table-doc\scripts\MssqlTableDocTool `
+  -p:BaseOutputPath="$env:TEMP\mssql-table-doc-tool\bin\" `
+  -p:BaseIntermediateOutputPath="$env:TEMP\mssql-table-doc-tool\obj\" `
+  -- `
+  --webconfig .\web.config `
+  --connection DefaultConnection `
+  --query .\.github\skills\mssql-table-doc\references\table_metadata_query.sql `
+  --database MyDatabase `
+  --schema dbo `
+  --table MyTable `
+  --output .\MyDatabase.dbo.MyTable.html `
+  --format html
+```
+
+Replace `.\web.config` with `.\web.Test.config` or `.\web.Release.config` as needed.
 
 For Markdown output, change `--format markdown` and use a `.md` extension for `--output`.
 
