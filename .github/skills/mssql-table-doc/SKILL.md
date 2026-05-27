@@ -33,14 +33,14 @@ description: Generate or update HTML/Markdown documentation for Microsoft SQL Se
    **SDK mode (`appsettings.json`):**
    - First look for `appsettings.json` in the repository root. If missing, look for `appsettings.Development.json` or other `appsettings*.json` files.
    - Parse JSON and read the top-level `ConnectionStrings` object.
-   - If more than one connection string exists, ask the user which key to use. Show only key names and non-secret hints.
+   - If more than one connection string exists, always stop and ask the user which connection string key to use before connecting. Show only key names and non-secret hints. Do not infer, default, or reuse example keys such as `DefaultConnection` unless the user explicitly named that key in the current request.
    - If exactly one exists, use it unless the user asked to choose.
 
    **Framework mode (`web.config`):**
    - Find all `web*.config` files in the project directory (e.g. `web.config`, `web.Test.config`, `web.Release.config`).
    - If more than one is found, ask the user which file to use (test or production).
    - Read the `<connectionStrings>` section from the selected file.
-   - If more than one connection string key exists, ask the user which one to use.
+   - If more than one connection string key exists, always stop and ask the user which connection string key to use before connecting. Show only key names and non-secret hints. Do not infer, default, or reuse example keys such as `DefaultConnection` unless the user explicitly named that key in the current request.
 
 4. Render with the bundled C#/.NET tool in `.github/skills/mssql-table-doc/scripts/MssqlTableDocTool`.
    - The agent must inspect the project and choose the correct arguments before invoking the tool; the tool validates explicit arguments but does not auto-discover config files or connection keys.
