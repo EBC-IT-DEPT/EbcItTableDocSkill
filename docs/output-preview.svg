@@ -21,7 +21,7 @@
   <g transform="translate(38 84)">
     <rect class="card" width="260" height="64" rx="6"/>
     <text class="label" x="14" y="25">Database</text>
-    <text class="value" x="14" y="50">EBCNEWS</text>
+    <text class="value" x="14" y="50">SampleDb</text>
   </g>
   <g transform="translate(318 84)">
     <rect class="card" width="260" height="64" rx="6"/>
@@ -31,20 +31,20 @@
   <g transform="translate(598 84)">
     <rect class="card" width="260" height="64" rx="6"/>
     <text class="label" x="14" y="25">Table</text>
-    <text class="value" x="14" y="50">INEWS</text>
+    <text class="value" x="14" y="50">Article</text>
   </g>
   <g transform="translate(878 84)">
     <rect class="card" width="260" height="64" rx="6"/>
     <text class="label" x="14" y="25">Columns</text>
-    <text class="value" x="14" y="50">20</text>
+    <text class="value" x="14" y="50">8</text>
   </g>
 
   <rect class="panel" x="18" y="198" width="1164" height="188" rx="8"/>
   <text class="heading" x="38" y="236">重點列表</text>
-  <text class="text" x="62" y="274">• Primary key: INEWS_SID</text>
-  <text class="text" x="62" y="303">• Identity columns: INEWS_SID</text>
-  <text class="text" x="62" y="332">• Nullable columns: NewColumnName</text>
-  <text class="text" x="62" y="361">• Columns with defaults: INEWS_SUBJECT, INEWS_SUMMARY, INEWS_CONTENTS, INEWS_IMG, INEWS_REPORTER...</text>
+  <text class="text" x="62" y="274">• Primary key: ArticleId</text>
+  <text class="text" x="62" y="303">• Identity columns: ArticleId</text>
+  <text class="text" x="62" y="332">• Nullable columns: Subtitle, PublishedAt</text>
+  <text class="text" x="62" y="361">• Columns with defaults: Status, CreatedAt, UpdatedAt</text>
 
   <rect class="panel" x="18" y="410" width="1164" height="292" rx="8"/>
   <text class="heading" x="38" y="448">欄位明細</text>
@@ -65,29 +65,29 @@
   <text class="label" x="1060" y="500">備註</text>
 
   <text class="small" x="58" y="544">1</text>
-  <rect class="chip" x="110" y="526" width="86" height="24" rx="4"/>
-  <text class="mono" x="118" y="543">INEWS_SID</text>
+  <rect class="chip" x="110" y="526" width="74" height="24" rx="4"/>
+  <text class="mono" x="118" y="543">ArticleId</text>
   <text class="small" x="380" y="544">int identity(1,1)</text>
   <text class="small" x="560" y="544">否</text>
   <text class="small" x="700" y="544">-</text>
-  <text class="small" x="840" y="544">INEWS流水號</text>
+  <text class="small" x="840" y="544">Article identifier</text>
   <text class="small" x="1060" y="544">Primary Key</text>
 
   <text class="small" x="58" y="588">2</text>
-  <rect class="chip" x="110" y="570" width="74" height="24" rx="4"/>
-  <text class="mono" x="118" y="587">INEWS_ID</text>
-  <text class="small" x="380" y="588">varchar(20)</text>
+  <rect class="chip" x="110" y="570" width="44" height="24" rx="4"/>
+  <text class="mono" x="118" y="587">Slug</text>
+  <text class="small" x="380" y="588">nvarchar(120)</text>
   <text class="small" x="560" y="588">否</text>
   <text class="small" x="700" y="588">-</text>
-  <text class="small" x="840" y="588">從 XML 讀取的 INEWS_ID</text>
+  <text class="small" x="840" y="588">Public URL slug</text>
   <text class="small" x="1060" y="588">-</text>
 
   <text class="small" x="58" y="632">3</text>
-  <rect class="chip" x="110" y="614" width="126" height="24" rx="4"/>
-  <text class="mono" x="118" y="631">INEWS_SUBJECT</text>
+  <rect class="chip" x="110" y="614" width="44" height="24" rx="4"/>
+  <text class="mono" x="118" y="631">Title</text>
   <text class="small" x="380" y="632">nvarchar(200)</text>
   <text class="small" x="560" y="632">否</text>
   <text class="small" x="700" y="632">('')</text>
-  <text class="small" x="840" y="632">主旨標題</text>
+  <text class="small" x="840" y="632">Article title</text>
   <text class="small" x="1060" y="632">-</text>
 </svg>
