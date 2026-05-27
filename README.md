@@ -2,11 +2,11 @@
 
 [繁體中文說明](README.zh-TW.md)
 
-A GitHub Copilot agent skill that generates and updates **HTML or Markdown documentation** for Microsoft SQL Server table schemas in .NET 8.0+ projects.
+A GitHub Copilot agent skill that generates and updates **HTML or Markdown documentation** for Microsoft SQL Server table schemas in .NET 8.0+ and .NET Framework projects.
 
 ## What It Does
 
-- Queries live MSSQL table metadata via `appsettings.json` connection strings
+- Queries live MSSQL table metadata via `appsettings.json` or `web.config` connection strings
 - Renders a schema document with columns, data types, nullability, defaults, PK flags, identity info, and descriptions
 - Embeds a snapshot in the output file for **incremental comparison** — only rewrites when the schema changes
 - Reports `server-only columns` (new columns not yet documented) and `document-only columns` (removed columns still in the doc)
@@ -21,6 +21,18 @@ A GitHub Copilot agent skill that generates and updates **HTML or Markdown docum
 | .NET Framework projects | `web.config` with `<connectionStrings>` section |
 | Network | Access to the target SQL Server (for live mode) |
 
+## Installation
+
+This repository uses the GitHub Copilot Skills `.github/skills/...` structure. To install it as a GitHub Copilot Skill:
+
+```bash
+npx skills add shenghua0001/EbcTableDocSkill@mssql-table-doc
+```
+
+> The repository must be public, and the target environment must have `npx` installed.
+
+For security, do not paste raw SQL Server connection strings into Copilot chat. Live mode expects connection strings to already exist in the project's normal `appsettings*.json` or `web*.config` files.
+
 ## Skill Location
 
 ```
@@ -34,64 +46,15 @@ A GitHub Copilot agent skill that generates and updates **HTML or Markdown docum
         └── Program.cs
 ```
 
-## Usage
+## Using with GitHub Copilot
 
-### Live mode — .NET 8.0+ SDK projects (appsettings.json)
+When this skill is installed, ask Copilot in your project:
 
-Run from the repository root:
+> *"Generate documentation for the `dbo.MyTable` table in the `MyDatabase` database"*
 
-```powershell
-dotnet run --project .\.github\skills\mssql-table-doc\scripts\MssqlTableDocTool `
-  -p:BaseOutputPath="$env:TEMP\mssql-table-doc-tool\bin\" `
-  -p:BaseIntermediateOutputPath="$env:TEMP\mssql-table-doc-tool\obj\" `
-  -- `
-  --appsettings .\appsettings.json `
-  --project-file .\YourProject.csproj `
-  --connection DefaultConnection `
-  --query .\.github\skills\mssql-table-doc\references\table_metadata_query.sql `
-  --database MyDatabase `
-  --schema dbo `
-  --table MyTable `
-  --output .\MyDatabase.dbo.MyTable.html `
-  --format html
-```
+Copilot will invoke this skill automatically, select the appropriate connection string from `appsettings.json` or `web.config`, and produce the output file.
 
-### Live mode — .NET Framework projects (web.config)
-
-```powershell
-dotnet run --project .\.github\skills\mssql-table-doc\scripts\MssqlTableDocTool `
-  -p:BaseOutputPath="$env:TEMP\mssql-table-doc-tool\bin\" `
-  -p:BaseIntermediateOutputPath="$env:TEMP\mssql-table-doc-tool\obj\" `
-  -- `
-  --webconfig .\web.config `
-  --connection DefaultConnection `
-  --query .\.github\skills\mssql-table-doc\references\table_metadata_query.sql `
-  --database MyDatabase `
-  --schema dbo `
-  --table MyTable `
-  --output .\MyDatabase.dbo.MyTable.html `
-  --format html
-```
-
-Replace `.\web.config` with `.\web.Test.config` or `.\web.Release.config` as needed.
-
-For Markdown output, change `--format markdown` and use a `.md` extension for `--output`.
-
-### Offline mode (render from metadata JSON)
-
-```powershell
-dotnet run --project .\.github\skills\mssql-table-doc\scripts\MssqlTableDocTool `
-  -p:BaseOutputPath="$env:TEMP\mssql-table-doc-tool\bin\" `
-  -p:BaseIntermediateOutputPath="$env:TEMP\mssql-table-doc-tool\obj\" `
-  -- `
-  --metadata .\metadata.json `
-  --project-file .\YourProject.csproj `
-  --database MyDatabase `
-  --schema dbo `
-  --table MyTable `
-  --output .\MyDatabase.dbo.MyTable.html `
-  --format html
-```
+This skill supports one table per request. It does not support generating documentation for all tables in a database; specify one schema and table name each time.
 
 ## Output
 
@@ -112,10 +75,8 @@ Each generated document includes:
 | Server has extra columns | Reports as `server-only columns` |
 | Doc has extra columns | Reports as `document-only columns` |
 
-## Using with GitHub Copilot
+## Updating the Skill
 
-When this skill is installed, ask Copilot in your project:
-
-> *"Generate documentation for the `dbo.MyTable` table in the `MyDatabase` database"*
-
-Copilot will invoke this skill automatically, pick the correct connection string from `appsettings.json`, and produce the output file.
+```bash
+npx skills update mssql-table-doc
+```

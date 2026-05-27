@@ -12,7 +12,7 @@ SELECT
     CASE
         WHEN ty.name IN (N'nvarchar', N'nchar') AND c.max_length > 0 THEN CONCAT(ty.name, N'(', c.max_length / 2, N')')
         WHEN ty.name IN (N'varchar', N'char', N'varbinary', N'binary') AND c.max_length > 0 THEN CONCAT(ty.name, N'(', c.max_length, N')')
-        WHEN c.max_length = -1 THEN CONCAT(ty.name, N'(max)')
+        WHEN ty.name IN (N'varchar', N'nvarchar', N'varbinary') AND c.max_length = -1 THEN CONCAT(ty.name, N'(max)')
         WHEN ty.name IN (N'decimal', N'numeric') THEN CONCAT(ty.name, N'(', c.precision, N',', c.scale, N')')
         WHEN ty.name IN (N'datetime2', N'datetimeoffset', N'time') THEN CONCAT(ty.name, N'(', c.scale, N')')
         ELSE ty.name

@@ -2,11 +2,11 @@
 
 [English](README.md)
 
-一個 GitHub Copilot Agent Skill，可為 .NET 8.0+ 專案中的 Microsoft SQL Server 資料表結構，自動產生或更新 **HTML 或 Markdown 格式的欄位文件**。
+一個 GitHub Copilot Agent Skill，可為 .NET 8.0+ 或 .NET Framework 專案中的 Microsoft SQL Server 資料表結構，自動產生或更新 **HTML 或 Markdown 格式的欄位文件**。
 
 ## 功能說明
 
-- 透過 `appsettings.json` 的連線字串，即時查詢 MSSQL 資料表的欄位 Metadata
+- 透過 `appsettings.json` 或 `web.config` 的連線字串，即時查詢 MSSQL 資料表的欄位 Metadata
 - 產生包含欄位名稱、資料型別、可否為 NULL、預設值、主鍵、Identity、描述的結構文件
 - 將 Snapshot 嵌入輸出檔案，支援**增量比對** — 結構沒變就不重新產生
 - 回報 `server-only columns`（資料庫有但文件沒有的欄位）與 `document-only columns`（文件有但資料庫已移除的欄位）
@@ -14,11 +14,15 @@
 
 ## 安裝
 
+此 repository 採用 GitHub Copilot Skills 的 `.github/skills/...` 結構。若要安裝到 GitHub Copilot Skills，可使用：
+
 ```
 npx skills add shenghua0001/EbcTableDocSkill@mssql-table-doc
 ```
 
 > 需先將此 repo 設為 Public，且目標環境需安裝 `npx`。
+
+基於資安考量，請不要把 SQL Server 連線字串直接貼到 Copilot 對話中。即時模式會使用專案既有的 `appsettings*.json` 或 `web*.config` 內的連線字串。
 
 ## 系統需求
 
@@ -42,64 +46,15 @@ npx skills add shenghua0001/EbcTableDocSkill@mssql-table-doc
         └── Program.cs
 ```
 
-## 使用方式
+## 搭配 GitHub Copilot 使用
 
-### 即時模式 — .NET 8.0+ SDK 專案（appsettings.json）
+安裝此 skill 後，在你的專案中對 Copilot 說：
 
-從 repo 根目錄執行：
+> *「幫我產生 `MyDatabase` 資料庫中 `dbo.MyTable` 資料表的欄位文件」*
 
-```powershell
-dotnet run --project .\.github\skills\mssql-table-doc\scripts\MssqlTableDocTool `
-  -p:BaseOutputPath="$env:TEMP\mssql-table-doc-tool\bin\" `
-  -p:BaseIntermediateOutputPath="$env:TEMP\mssql-table-doc-tool\obj\" `
-  -- `
-  --appsettings .\appsettings.json `
-  --project-file .\YourProject.csproj `
-  --connection DefaultConnection `
-  --query .\.github\skills\mssql-table-doc\references\table_metadata_query.sql `
-  --database MyDatabase `
-  --schema dbo `
-  --table MyTable `
-  --output .\MyDatabase.dbo.MyTable.html `
-  --format html
-```
+Copilot 會自動呼叫此 skill，從 `appsettings.json` 或 `web.config` 選擇合適的連線字串，並產生輸出檔案。
 
-### 即時模式 — .NET Framework 專案（web.config）
-
-```powershell
-dotnet run --project .\.github\skills\mssql-table-doc\scripts\MssqlTableDocTool `
-  -p:BaseOutputPath="$env:TEMP\mssql-table-doc-tool\bin\" `
-  -p:BaseIntermediateOutputPath="$env:TEMP\mssql-table-doc-tool\obj\" `
-  -- `
-  --webconfig .\web.config `
-  --connection DefaultConnection `
-  --query .\.github\skills\mssql-table-doc\references\table_metadata_query.sql `
-  --database MyDatabase `
-  --schema dbo `
-  --table MyTable `
-  --output .\MyDatabase.dbo.MyTable.html `
-  --format html
-```
-
-`.\web.config` 可替換為 `.\web.Test.config` 或 `.\web.Release.config`。
-
-若要輸出 Markdown，改為 `--format markdown` 並將 `--output` 副檔名改為 `.md`。
-
-### 離線模式（從 Metadata JSON 產生）
-
-```powershell
-dotnet run --project .\.github\skills\mssql-table-doc\scripts\MssqlTableDocTool `
-  -p:BaseOutputPath="$env:TEMP\mssql-table-doc-tool\bin\" `
-  -p:BaseIntermediateOutputPath="$env:TEMP\mssql-table-doc-tool\obj\" `
-  -- `
-  --metadata .\metadata.json `
-  --project-file .\YourProject.csproj `
-  --database MyDatabase `
-  --schema dbo `
-  --table MyTable `
-  --output .\MyDatabase.dbo.MyTable.html `
-  --format html
-```
+此 skill 一次只支援一張資料表，不支援產生整個資料庫或所有資料表的文件；每次請明確指定一個 schema 與 table name。
 
 ## 輸出內容
 
@@ -120,17 +75,8 @@ dotnet run --project .\.github\skills\mssql-table-doc\scripts\MssqlTableDocTool 
 | 資料庫有多餘欄位 | 回報為 `server-only columns` |
 | 文件有多餘欄位 | 回報為 `document-only columns` |
 
-## 搭配 GitHub Copilot 使用
-
-安裝此 skill 後，在你的專案中對 Copilot 說：
-
-> *「幫我產生 `MyDatabase` 資料庫中 `dbo.MyTable` 資料表的欄位文件」*
-
-Copilot 會自動呼叫此 skill，從 `appsettings.json` 取得連線字串，並產生輸出檔案。
-
 ## 更新 Skill
 
 ```
-npx skills check    # 檢查是否有新版本
-npx skills update   # 更新所有已安裝的 skill
+npx skills update mssql-table-doc
 ```

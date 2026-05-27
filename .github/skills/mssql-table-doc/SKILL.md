@@ -12,6 +12,8 @@ description: Generate or update HTML/Markdown documentation for Microsoft SQL Se
 - For **.NET Framework projects**: must have a `web.config` file with a `<connectionStrings>` section.
 - Network access to the target SQL Server is required for live mode.
 - Never print full connection strings, passwords, API keys, or secrets.
+- Never ask the user to paste a raw SQL Server connection string into chat. If no `appsettings*.json` or `web*.config` file with a usable connection string exists, do not run live mode.
+- This skill supports one table per run only. If the user asks for all tables, every table, an entire database, or a wildcard table such as `*`, do not run the tool. Explain that bulk table documentation is not supported and ask the user to specify one schema/table.
 
 ## Workflow
 
@@ -24,7 +26,9 @@ description: Generate or update HTML/Markdown documentation for Microsoft SQL Se
    - Default schema to `dbo` when omitted.
    - Default output format to HTML when the user does not specify HTML or Markdown.
    - Default output path to `<database>.<schema>.<table>.html` in the repository root unless the user requests another path.
+   - Require one explicit table name. Reject requests for all tables or wildcard table names.
 3. Resolve the SQL Server connection string before querying live metadata.
+   - If no suitable `appsettings*.json` or `web*.config` file exists, stop and explain that live mode cannot run without an existing project config file. Do not ask the user to paste a connection string. Suggest adding the connection string to the project's normal config file, or using offline metadata JSON if they already have exported metadata.
 
    **SDK mode (`appsettings.json`):**
    - First look for `appsettings.json` in the repository root. If missing, look for `appsettings.Development.json` or other `appsettings*.json` files.
@@ -39,9 +43,12 @@ description: Generate or update HTML/Markdown documentation for Microsoft SQL Se
    - If more than one connection string key exists, ask the user which one to use.
 
 4. Render with the bundled C#/.NET tool in `.github/skills/mssql-table-doc/scripts/MssqlTableDocTool`.
-   - **SDK mode**: use `--appsettings`, `--project-file`, `--connection`, `--query`, `--database`, `--schema`, `--table`, `--output`, `--format`.
+   - The agent must inspect the project and choose the correct arguments before invoking the tool; the tool validates explicit arguments but does not auto-discover config files or connection keys.
+   - **SDK mode**: use `--appsettings`, `--connection`, `--query`, `--database`, `--schema`, `--table`, `--output`, `--format`.
+     Omit `--project-file` when exactly one `.csproj` exists next to `appsettings.json`; pass it explicitly when there are zero or multiple `.csproj` files or when the user selected a specific project file.
    - **Framework mode**: use `--webconfig` instead of `--appsettings`. Do not pass `--project-file`.
    - Use `--metadata` only when rendering from previously collected metadata JSON; `--project-file` is then optional.
+   - Use `--timeout-seconds` when live SQL metadata queries need more than the default 60 seconds.
    - The tool reads the existing output file automatically and reports whether it is a first run, unchanged, or changed.
 5. Report the result to the user.
    - Include the output file path.
@@ -56,7 +63,6 @@ dotnet run --project .\.github\skills\mssql-table-doc\scripts\MssqlTableDocTool 
   -p:BaseIntermediateOutputPath="$env:TEMP\mssql-table-doc-tool\obj\" `
   -- `
   --appsettings .\appsettings.json `
-  --project-file .\YourProject.csproj `
   --connection DefaultConnection `
   --query .\.github\skills\mssql-table-doc\references\table_metadata_query.sql `
   --database MyDatabase `

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
@@ -23,10 +24,21 @@ try
     var outputPath = Require(options, "output");
     var database = Get(options, "database", "");
     var force = options.ContainsKey("force");
+    var timeoutSeconds = GetInt(options, "timeout-seconds", 60);
 
     if (format is not ("html" or "markdown"))
     {
         throw new ArgumentException("--format must be html or markdown");
+    }
+    if (IsAllTablesRequest(table))
+    {
+        throw new ArgumentException(
+            "Generating documentation for all tables is not supported. "
+            + "Run the tool once per table and pass a specific --table value.");
+    }
+    if (timeoutSeconds <= 0)
+    {
+        throw new ArgumentException("--timeout-seconds must be greater than 0");
     }
 
     List<ColumnInfo> rows;
@@ -53,7 +65,7 @@ try
         {
             throw new ArgumentException("--database is required when the connection string has no Initial Catalog/Database");
         }
-        rows = await QueryMetadata(connectionString, queryPath, database, schema, table);
+        rows = await QueryMetadata(connectionString, queryPath, database, schema, table, timeoutSeconds);
     }
     else
     {
@@ -70,10 +82,17 @@ try
         {
             throw new ArgumentException("--database is required when the connection string has no Initial Catalog/Database");
         }
-        rows = await QueryMetadata(connectionString, queryPath, database, schema, table);
+        rows = await QueryMetadata(connectionString, queryPath, database, schema, table, timeoutSeconds);
     }
 
     rows = rows.OrderBy(row => row.Ordinal).ToList();
+    if (rows.Count == 0)
+    {
+        throw new InvalidOperationException(
+            $"No columns found for {database}.{schema}.{table}. "
+            + "Verify the database, schema, table name, connection string, and SQL Server permissions.");
+    }
+
     if (string.IsNullOrWhiteSpace(database))
     {
         database = Get(options, "database", "UNKNOWN");
@@ -94,6 +113,7 @@ try
         ? RenderMarkdown(newSnapshot)
         : RenderHtml(newSnapshot);
 
+    EnsureOutputDirectory(outputPath);
     File.WriteAllText(outputPath, rendered, Encoding.UTF8);
     Console.WriteLine($"{status}: wrote {outputPath}");
     PrintList("server-only columns:", serverOnly);
@@ -154,6 +174,25 @@ static string Get(Dictionary<string, string> options, string name, string fallba
     return options.TryGetValue(name, out var value) && !string.IsNullOrWhiteSpace(value)
         ? value
         : fallback;
+}
+
+static int GetInt(Dictionary<string, string> options, string name, int fallback)
+{
+    if (!options.TryGetValue(name, out var value) || string.IsNullOrWhiteSpace(value))
+    {
+        return fallback;
+    }
+    if (!int.TryParse(value, out var parsed))
+    {
+        throw new ArgumentException($"--{name} must be an integer");
+    }
+    return parsed;
+}
+
+static bool IsAllTablesRequest(string table)
+{
+    var normalized = table.Trim().ToLowerInvariant();
+    return normalized is "*" or "all" or "all-tables" or "all_tables" or "所有資料表" or "全部資料表";
 }
 
 static string ReadConnectionString(string appsettingsPath, string connectionKey)
@@ -252,7 +291,8 @@ static async Task<List<ColumnInfo>> QueryMetadata(
     string queryPath,
     string database,
     string schema,
-    string table)
+    string table,
+    int timeoutSeconds)
 {
     var sql = File.ReadAllText(queryPath)
         .Replace("$(DATABASE_NAME)", database.Replace("]", "]]"), StringComparison.Ordinal)
@@ -262,7 +302,7 @@ static async Task<List<ColumnInfo>> QueryMetadata(
     var rows = new List<ColumnInfo>();
     await using var conn = new SqlConnection(connectionString);
     await conn.OpenAsync();
-    await using var cmd = new SqlCommand(sql, conn) { CommandTimeout = 60 };
+    await using var cmd = new SqlCommand(sql, conn) { CommandTimeout = timeoutSeconds };
     await using var reader = await cmd.ExecuteReaderAsync();
     while (await reader.ReadAsync())
     {
@@ -388,6 +428,15 @@ static string SnapshotPayload(Snapshot snapshot)
     return Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
 }
 
+static void EnsureOutputDirectory(string outputPath)
+{
+    var directory = Path.GetDirectoryName(Path.GetFullPath(outputPath));
+    if (!string.IsNullOrWhiteSpace(directory))
+    {
+        Directory.CreateDirectory(directory);
+    }
+}
+
 static (string Status, List<string> Changes) CompareSnapshots(Snapshot? oldSnapshot, Snapshot newSnapshot)
 {
     if (oldSnapshot is null)
@@ -425,7 +474,8 @@ static void AddChange<T>(List<string> changes, string column, string key, T oldV
 {
     if (!EqualityComparer<T>.Default.Equals(oldValue, newValue))
     {
-        changes.Add($"changed {column}.{key}: {JsonSerializer.Serialize(oldValue)} -> {JsonSerializer.Serialize(newValue)}");
+        var opts = new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+        changes.Add($"changed {column}.{key}: {JsonSerializer.Serialize(oldValue, opts)} -> {JsonSerializer.Serialize(newValue, opts)}");
     }
 }
 
@@ -675,7 +725,6 @@ static void PrintUsage()
 Usage (appsettings.json — .NET 8.0+ SDK-style projects):
   dotnet run --project scripts/MssqlTableDocTool -- \
     --appsettings appsettings.json \
-    --project-file YourProject.csproj \
     --connection DefaultConnection \
     --query references/table_metadata_query.sql \
     --database MyDatabase \
@@ -710,12 +759,14 @@ Options:
   --connection <key>    ConnectionStrings key name to use.
   --query <path>        Path to table_metadata_query.sql.
   --metadata <path>     Render from a pre-collected metadata JSON instead of querying SQL Server.
-  --project-file <path> .NET 8.0+ .csproj file (required with --appsettings; optional with --metadata).
   --database <name>     Database name (inferred from connection string when possible).
   --schema <name>       Schema name (default: dbo).
   --table <name>        Table name.
   --output <path>       Output file path (.html or .md).
   --format <fmt>        Output format: html (default) or markdown.
+  --timeout-seconds <n> SQL command timeout in seconds for live metadata queries (default: 60).
+  --project-file <path> Optional .NET 8.0+ .csproj file. With --appsettings, the tool auto-detects
+                        a single .csproj next to appsettings.json when omitted.
   --force               Rewrite even when the embedded snapshot is unchanged.
 """);
 }

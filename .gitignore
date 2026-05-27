@@ -1,1 +1,6 @@
 .DS_Store
+.vscode/
+bin/
+obj/
+.github/skills/**/bin/
+.github/skills/**/obj/
