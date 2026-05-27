@@ -56,6 +56,12 @@ Copilot 會自動呼叫此 skill，從 `appsettings.json` 或 `web.config` 選�
 
 此 skill 一次只支援一張資料表，不支援產生整個資料庫或所有資料表的文件；每次請明確指定一個 schema 與 table name。
 
+## 輸出預覽
+
+產出的 HTML 文件會包含資料表摘要、重點列表與欄位明細表：
+
+![輸出預覽](docs/output-preview.svg)
+
 ## 輸出內容
 
 每份產生的文件包含：

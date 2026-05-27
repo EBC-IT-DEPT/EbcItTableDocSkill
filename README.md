@@ -56,6 +56,12 @@ Copilot will invoke this skill automatically, select the appropriate connection 
 
 This skill supports one table per request. It does not support generating documentation for all tables in a database; specify one schema and table name each time.
 
+## Output Preview
+
+Generated HTML documentation includes summary cards, important notes, and a column detail table:
+
+![Output preview](docs/output-preview.svg)
+
 ## Output
 
 Each generated document includes:

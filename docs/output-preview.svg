@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">MSSQL table documentation output preview</title>
+  <desc id="desc">Preview of the generated table schema documentation with summary cards, notes, and a column detail table.</desc>
+  <rect width="1200" height="720" fill="#f6f7f9"/>
+  <style>
+    .panel { fill: #fff; stroke: #d8dee8; stroke-width: 1.2; }
+    .card { fill: #fbfcfd; stroke: #d8dee8; stroke-width: 1.1; }
+    .heading { font: 700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #1f2933; }
+    .label { font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #637083; }
+    .value { font: 700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #1f2933; }
+    .text { font: 15px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #1f2933; }
+    .small { font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #1f2933; }
+    .mono { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2933; }
+    .header { fill: #eef2f7; }
+    .rowAlt { fill: #fbfcfd; }
+    .chip { fill: #eef2f7; }
+  </style>
+
+  <rect class="panel" x="18" y="18" width="1164" height="156" rx="8"/>
+  <text class="heading" x="38" y="56">資料表摘要</text>
+  <g transform="translate(38 84)">
+    <rect class="card" width="260" height="64" rx="6"/>
+    <text class="label" x="14" y="25">Database</text>
+    <text class="value" x="14" y="50">EBCNEWS</text>
+  </g>
+  <g transform="translate(318 84)">
+    <rect class="card" width="260" height="64" rx="6"/>
+    <text class="label" x="14" y="25">Schema</text>
+    <text class="value" x="14" y="50">dbo</text>
+  </g>
+  <g transform="translate(598 84)">
+    <rect class="card" width="260" height="64" rx="6"/>
+    <text class="label" x="14" y="25">Table</text>
+    <text class="value" x="14" y="50">INEWS</text>
+  </g>
+  <g transform="translate(878 84)">
+    <rect class="card" width="260" height="64" rx="6"/>
+    <text class="label" x="14" y="25">Columns</text>
+    <text class="value" x="14" y="50">20</text>
+  </g>
+
+  <rect class="panel" x="18" y="198" width="1164" height="188" rx="8"/>
+  <text class="heading" x="38" y="236">重點列表</text>
+  <text class="text" x="62" y="274">• Primary key: INEWS_SID</text>
+  <text class="text" x="62" y="303">• Identity columns: INEWS_SID</text>
+  <text class="text" x="62" y="332">• Nullable columns: NewColumnName</text>
+  <text class="text" x="62" y="361">• Columns with defaults: INEWS_SUBJECT, INEWS_SUMMARY, INEWS_CONTENTS, INEWS_IMG, INEWS_REPORTER...</text>
+
+  <rect class="panel" x="18" y="410" width="1164" height="292" rx="8"/>
+  <text class="heading" x="38" y="448">欄位明細</text>
+  <rect class="card" x="38" y="472" width="1124" height="202" rx="6"/>
+  <rect class="header" x="38" y="472" width="1124" height="44" rx="6"/>
+  <rect class="rowAlt" x="38" y="560" width="1124" height="44"/>
+  <line x1="38" y1="516" x2="1162" y2="516" stroke="#d8dee8"/>
+  <line x1="38" y1="560" x2="1162" y2="560" stroke="#d8dee8"/>
+  <line x1="38" y1="604" x2="1162" y2="604" stroke="#d8dee8"/>
+  <line x1="38" y1="648" x2="1162" y2="648" stroke="#d8dee8"/>
+
+  <text class="label" x="58" y="500">#</text>
+  <text class="label" x="112" y="500">欄位名稱</text>
+  <text class="label" x="380" y="500">資料型別</text>
+  <text class="label" x="560" y="500">允許 NULL</text>
+  <text class="label" x="700" y="500">預設值</text>
+  <text class="label" x="840" y="500">描述</text>
+  <text class="label" x="1060" y="500">備註</text>
+
+  <text class="small" x="58" y="544">1</text>
+  <rect class="chip" x="110" y="526" width="86" height="24" rx="4"/>
+  <text class="mono" x="118" y="543">INEWS_SID</text>
+  <text class="small" x="380" y="544">int identity(1,1)</text>
+  <text class="small" x="560" y="544">否</text>
+  <text class="small" x="700" y="544">-</text>
+  <text class="small" x="840" y="544">INEWS流水號</text>
+  <text class="small" x="1060" y="544">Primary Key</text>
+
+  <text class="small" x="58" y="588">2</text>
+  <rect class="chip" x="110" y="570" width="74" height="24" rx="4"/>
+  <text class="mono" x="118" y="587">INEWS_ID</text>
+  <text class="small" x="380" y="588">varchar(20)</text>
+  <text class="small" x="560" y="588">否</text>
+  <text class="small" x="700" y="588">-</text>
+  <text class="small" x="840" y="588">從 XML 讀取的 INEWS_ID</text>
+  <text class="small" x="1060" y="588">-</text>
+
+  <text class="small" x="58" y="632">3</text>
+  <rect class="chip" x="110" y="614" width="126" height="24" rx="4"/>
+  <text class="mono" x="118" y="631">INEWS_SUBJECT</text>
+  <text class="small" x="380" y="632">nvarchar(200)</text>
+  <text class="small" x="560" y="632">否</text>
+  <text class="small" x="700" y="632">('')</text>
+  <text class="small" x="840" y="632">主旨標題</text>
+  <text class="small" x="1060" y="632">-</text>
+</svg>
