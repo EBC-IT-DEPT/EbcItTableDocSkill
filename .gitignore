@@ -4,3 +4,4 @@ bin/
 obj/
 .github/skills/**/bin/
 .github/skills/**/obj/
+.claude/settings.local.json
