@@ -22,7 +22,13 @@ npx skills add shenghua0001/EbcTableDocSkill@mssql-table-doc
 
 > 需先將此 repo 設為 Public，且目標環境需安裝 `npx`。
 
-基於資安考量，請不要把 SQL Server 連線字串直接貼到 Copilot 對話中。即時模式會使用專案既有的 `appsettings*.json` 或 `web*.config` 內的連線字串。
+## 資安說明
+
+此 skill 會使用目標專案既有的 `appsettings*.json` 或 `web*.config`，依指定的 connection key 找到 SQL Server 連線字串。連線字串只用於建立資料庫連線，並查詢資料表結構 metadata。
+
+此 skill 不會印出、複製、保存連線字串，也不會把連線字串寫入產生的文件。請不要把 raw connection string 貼到 Copilot 對話中；請放在專案既有設定檔或既有 secrets 管理流程中。
+
+內建查詢只讀取 SQL Server system metadata，且一次只針對明確指定的一張資料表。它不會讀取資料表內的資料列，也不支援整個資料庫的批次文件產生。
 
 ## 系統需求
 

@@ -31,7 +31,13 @@ npx skills add shenghua0001/EbcTableDocSkill@mssql-table-doc
 
 > The repository must be public, and the target environment must have `npx` installed.
 
-For security, do not paste raw SQL Server connection strings into Copilot chat. Live mode expects connection strings to already exist in the project's normal `appsettings*.json` or `web*.config` files.
+## Security Notes
+
+This skill uses the target project's existing `appsettings*.json` or `web*.config` files to locate a named SQL Server connection string. The connection string is used only to open a database connection and query table schema metadata.
+
+The skill does not print, copy, persist, or include connection strings in generated documentation. Do not paste raw connection strings into Copilot chat; store them in the project's normal configuration files or secret-management flow.
+
+The bundled query reads SQL Server system metadata for one explicitly requested table. It does not read table data rows and does not support bulk documentation for an entire database.
 
 ## Skill Location
 
