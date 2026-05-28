@@ -1,4 +1,4 @@
-# EbcTableDocSkill
+# EbcItTableDocSkill
 
 [繁體中文說明](README.zh-TW.md)
 

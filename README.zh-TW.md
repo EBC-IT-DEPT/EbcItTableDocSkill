@@ -1,4 +1,4 @@
-# EbcTableDocSkill
+# EbcItTableDocSkill
 
 [English](README.md)
 
