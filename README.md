@@ -26,7 +26,7 @@ A GitHub Copilot agent skill that generates and updates **HTML or Markdown docum
 This repository uses the GitHub Copilot Skills `.github/skills/...` structure. To install it as a GitHub Copilot Skill:
 
 ```bash
-npx skills add shenghua0001/EbcTableDocSkill@mssql-table-doc
+npx skills add EBC-IT-DEPT/EbcItTableDocSkill@mssql-table-doc
 ```
 
 > The repository must be public, and the target environment must have `npx` installed.

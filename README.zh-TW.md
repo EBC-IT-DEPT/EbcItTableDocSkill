@@ -17,7 +17,7 @@
 此 repository 採用 GitHub Copilot Skills 的 `.github/skills/...` 結構。若要安裝到 GitHub Copilot Skills，可使用：
 
 ```
-npx skills add shenghua0001/EbcTableDocSkill@mssql-table-doc
+npx skills add EBC-IT-DEPT/EbcItTableDocSkill@mssql-table-doc
 ```
 
 > 需先將此 repo 設為 Public，且目標環境需安裝 `npx`。
